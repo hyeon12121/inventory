@@ -3,166 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>재고 스캐너</title>
+<title>가격 조회</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--bd:#e3e6ea;--ac:#2563eb;--ok:#16a34a;--no:#dc2626;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--tx:#eef0f3;--mu:#9aa3af;--bd:#2c333b;--ac:#60a5fa;--ok:#4ade80;--no:#f87171;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#111418;--card:#1b2026;--tx:#eef0f3;--mu:#9aa3af;--bd:#2c333b;--ac:#60a5fa;--ok:#4ade80;--no:#f87171;color-scheme:dark}
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mu:#6b7280;--bd:#e3e6ea;--ac:#2563eb;--no:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--card:#1b2026;--tx:#eef0f3;--mu:#9aa3af;--bd:#2c333b;--ac:#60a5fa;--no:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--card:#1b2026;--tx:#eef0f3;--mu:#9aa3af;--bd:#2c333b;--ac:#60a5fa;--no:#f87171;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,"Noto Sans KR","Malgun Gothic",sans-serif;max-width:560px;margin:0 auto;padding:12px 14px 40px}
-h1{font-size:20px;margin:6px 0 12px}
-.tabs,.seg{display:flex;gap:6px;margin-bottom:12px}
-.tabs button,.seg button{flex:1;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font:inherit;font-weight:600}
-.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
-.seg button.on.in{background:var(--ok);color:#fff;border-color:var(--ok)}
-.seg button.on.out{background:var(--no);color:#fff;border-color:var(--no)}
+h1{font-size:20px;margin:6px 0 12px;display:flex;justify-content:space-between;align-items:baseline}
+h1 small{font-size:12px;font-weight:400;color:var(--mu)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
-.cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:none}
+input[type=search]{width:100%;padding:12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.row{display:flex;gap:8px}
+button{font:inherit}
+.p{padding:12px 14px;border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;white-space:nowrap}
+.g{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)}
+.cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:none;margin-top:10px}
 .cam.on{display:block}
 .cam video{width:100%;height:100%;object-fit:cover}
-.cam::before{content:"";position:absolute;left:5%;right:5%;top:25%;bottom:25%;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:1}
-.cam::after{content:"";position:absolute;left:10%;right:10%;top:42%;height:2px;background:rgba(255,60,60,.85)}
-button.p{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:700;margin-top:8px}
-button.g{padding:12px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
-input{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
-.row{display:flex;gap:8px;align-items:center}
-.msg{min-height:22px;font-weight:600;margin-top:8px;white-space:pre-line;font-size:17px}
-.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cam::before{content:"";position:absolute;left:5%;right:5%;top:25%;bottom:25%;border:2px solid rgba(255,255,255,.85);border-radius:10px}
+.cam::after{content:"";position:absolute;left:10%;right:10%;top:50%;height:2px;background:rgba(255,60,60,.85)}
+.res .nm{font-size:18px;font-weight:700}
+.res .sub{color:var(--mu);font-size:14px;margin-top:2px;word-break:break-all}
+.res .big{font-size:36px;font-weight:800;color:var(--ac);margin-top:6px}
+.res.bad .big{color:var(--no);font-size:20px}
+.item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd)}
 .item:last-child{border:0}
 .item .n{flex:1;min-width:0}
-.item .n b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .n small{color:var(--mu)}
-.q{display:flex;align-items:center;gap:6px}
-.q button{width:34px;height:34px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:18px}
-.q span{min-width:30px;text-align:center;font-weight:700}
-.empty{color:var(--mu);text-align:center;padding:18px 0}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
-#modal.on{display:flex}
-#modal .box{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
-#modal label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.item .n b{display:block}
+.item .n small{color:var(--mu);word-break:break-all}
+.item .pr{font-weight:800;font-size:18px;white-space:nowrap}
+.empty,.note{color:var(--mu);text-align:center;padding:14px 0;font-size:14px}
+#dbg{font-size:12px;color:var(--mu);margin-top:6px}
 .hide{display:none}
 </style>
 </head>
 <body>
-<h1>📦 재고 스캐너 <small id="st" style="font-size:12px;font-weight:400;color:var(--mu)"></small> <button class="g" id="cfg" style="padding:4px 8px;font-size:12px;float:right">⚙ 서버</button></h1>
-<div class="tabs"><button id="t1" class="on">스캔</button><button id="t2">재고</button></div>
-
-<section id="v1">
-  <div class="seg"><button id="mIn" class="in on">입고 +1</button><button id="mOut" class="out">출고 −1</button></div>
-  <div class="card">
-    <div class="cam" id="cam"><video id="vid" playsinline muted></video></div>
-    <button class="p" id="camBtn">카메라로 스캔 시작</button>
-    <button class="g" id="picBtn" style="width:100%;margin-top:8px">📷 사진 찍어서 스캔</button>
-    <input type="file" id="pic" accept="image/*" capture="environment" class="hide">
-    <div class="msg" id="msg"></div><div id="dbg" style="font-size:12px;color:var(--mu)"></div>
-  </div>
-  <div class="card">
-    <div class="row"><input id="man" inputmode="numeric" placeholder="바코드 직접 입력 / 스캐너 입력"><button class="g" id="manBtn">확인</button></div>
-  </div>
-</section>
-
-<section id="v2" class="hide">
-  <div class="card"><input id="q" placeholder="이름 또는 바코드 검색"></div>
-  <div class="card" id="list"></div>
-  <button class="g" id="copy" style="width:100%">재고 목록 복사 (CSV)</button>
-</section>
-
-<div id="modal"><div class="box">
-  <b id="mt">상품 등록</b>
-  <label>바코드</label><div id="mc" style="font-weight:600"></div>
-  <label>상품 이름</label><input id="mn" placeholder="예: 생수 500ml">
-  <label>수량</label><input id="mq" type="number" inputmode="numeric" min="0" value="1">
-  <label>판매가 (원)</label><input id="mp" type="number" inputmode="numeric" min="0" placeholder="선택">
-  <button class="p" id="ms">저장</button>
-  <div class="row" style="margin-top:8px"><button class="g" id="md" style="flex:1;color:var(--no)">삭제</button><button class="g" id="mx" style="flex:1">취소</button></div>
-</div></div>
-
+<h1>🔎 가격 조회 <small><span id="cnt"></span> · <span id="src"></span></small></h1>
+<div class="card">
+  <div class="row"><input type="search" id="q" placeholder="상품명 · 바코드 검색 (초성도 가능)" autocomplete="off"><button class="p" id="camBtn">📷 스캔</button></div>
+  <div class="cam" id="cam"><video id="vid" playsinline muted></video></div>
+  <div id="dbg"></div>
+</div>
+<div class="card res hide" id="res"></div>
+<div class="card"><div id="list"></div><div class="note" id="rc"></div></div>
+<div class="card">
+  <div class="row"><button class="g" id="xlBtn" style="flex:1">엑셀 불러오기</button><button class="g" id="rst" style="flex:1">기본 데이터로</button></div>
+  <input type="file" id="xl" accept=".xlsx,.xls" class="hide">
+  <div class="note" id="imsg">엑셀의 상품코드·상품명·규격·판매가 열을 읽어요. 이 폰에만 저장돼요.</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
-<script>const SEED=[["013366061196","한오백년깔대기 특대",0,2000],["0133660611962","한오백년깔대기 특대",0,3000],["18805353001402","풍년압력솥10인",0,125000],["18805353008500","풍년압력솥20인(10.5L 10.5L",0,255000],["1880535300863","풍년압력솥25인(13.5L 13.5L",0,274000],["18805353008708","풍년압력솥30인(15L 15L",0,252000],["18805353008807","풍년압력솥40인(20L 20L",0,332000],["18805353008906","풍년압력솥50인(40C",0,371000],["1880535318","풍년압력솥8인",0,157000],["18805353180756","풍년압력솥12인용 9리터",0,168000],["2000095050179","엣지갤럭시매트大 60*90",0,25000],["2000095195818","엣지갤럭시매트小 40*70",0,16700],["2000095380818","엣지육각그물中매트 50*80",0,22000],["2001800019283","나무수저분",0,1500],["2555090018636","엣지육각그물매트 90*120",0,50000],["2555090019473","엣지갤럭시매트中 50*80",0,22000],["2555090019534","엣지육각그물大매트 60*90",0,25000],["2555090019558","엣지육각그물小매트 40*70",0,16700],["2555090021377","산돌)어서매트大 60*90",0,17000],["2900000000025","유경진공저분B(민자)",0,4000],["2900000000032","장미도마1",0,21000],["2900000000049","장미도마2",0,25000],["2900000000056","장미도마3",0,29700],["2900000000063","소스컵받침(깊은2구",0,5000],["2900000000070","소스컵받침(낮은2구",0,5000],["2900000000087","소스컵받침(깊은3구",0,7700],["2900000000094","소스컵받침(낮은3구",0,7700],["2900000000100","유경이중물컵(라인",0,2800],["2900000000117","유경이중물컵(민",0,2400],["2900000000124","유경이중물컵(민.샤틴",0,2400],["2900000000131","장미사각도마",0,26500],["2900000000155","유경진공수저",0,2300],["2900000000162","유경진공수저(샤틴",0,2300],["2900000000179","유경진공저분B(체크",0,400],["2900000000254","옥저분",0,450],["2900000000261","옥양식스푼.중",0,700],["2900000000278","옥양식스푼.대",0,700],["2900000000285","옥양식포크.중",0,900],["2900000000292","옥양식포크.대",0,1000],["2900000000308","옥양식나이프",0,1400],["2900000000421","양은직쟁반.지팬",0,18000],["2900000000469","잡화",0,1000],["2900000000476","MF)수저 09027",0,1500],["2900000000483","MF)막걸리잔 MF0112",0,3300],["2900000000490","MF)줄무늬원형찜기12 MF01712",0,14500],["2900000000506","MF)줄무늬원형찜기13 MF01713",0,17000],["2900000000513","MF)줄무늬원형찜기14 MF01714",0,21500],["2900000000520","MF)줄무늬원형찜기16 RHK",0,0],["2900000000537","MF)쌍초장 MF1150D",0,2800],["2900000000544","MF)민컵 MF1183C",0,3100],["2900000000551","MF)골컵 MF1184C",0,3200],["2900000000568","MF)덴다시 MF11B",0,3000],["2900000000575","MF)원형접시7 MF1307",0,4500],["2900000000582","MF)원형접시8 MF1308",0,5600],["2900000000599","MF)원형접시9 MF1309",0,6600],["2900000000605","MF)원형접시10 MF1310",0,8400],["2900000000612","MF)원형접시11 MF1311",0,9700],["2900000000629","MF)원형접시12 MF1312",0,13500],["2900000000636","MF)원형접시13 MF1313",0,15000],["2900000000643","MF)원형접시14 MF1314",0,18000],["2900000000650","MF)원형접시16 MF1316",0,23000],["2900000000667","MF)단초장기 MF175D",0,1900],["2900000000674","MF)줄무늬앞접시4 MF22504",0,3600],["2900000000681","MF)줄무늬생선접시 MF22505",0,8200],["2900000000698","MF)줄무늬직사각8 MF22508",0,8000],["2900000000704","MF)줄무늬직사각12 MF22512",0,14000],["2900000000711","MF)줄무늬직사각14 MF22514",0,20500],["2900000000735","MF)줄무늬직사각16 RTTR-",0,0],["2900000000742","MF)줄무늬직사각18 RCCR-",0,0],["2900000000759","MF)타원접시6 MF2306",0,3700],["2900000000766","MF)타원접시8 MF2308",0,4300],["2900000000773","MF)타원접시9 MF2309",0,5400],["2900000000780","MF)타원접시10 MF2310",0,6800],["2900000000797","MF)타원접시11 MF2311",0,8200],["2900000000803","MF)타원접시12 MF2312",0,9800],["2900000000810","MF)타원접시13 MF2313",0,11800],["2900000000827","MF)타원접시14 QH",0,0],["2900000000834","MF)타원접시16 MF2316",0,17800],["2900000000841","MF)칼국수볼10 MF2500",0,17500],["2900000000858","MF)칼국수볼12 MF3000",0,29600],["2900000000865","MF)칼국수볼13 MF3300",0,36500],["2900000000872","MF)사각찬기1 MF3301B",0,2300],["2900000000889","MF)사각찬기2 MF2302",0,3100],["2900000000896","MF)사각찬기3 MF3303D",0,3800],["2900000000902","MF)사각찬기4 MF3304",0,4500],["2900000000919","MF)웨이브찬기3.5 MF33035B",0,1700],["2900000000926","MF)웨이브찬기4.5 MF33045",0,2600],["2900000000933","MF)웨이브찬기5.5호 MF33055",0,3200],["2900000000940","MF)웨이브찬기6.5호 MF33065B",0,4300],["2900000000957","MF)웨이브찬기5호 HFB-",0,0],["2900000000964","MF)골든직사각1호 MF33206",0,3000],["2900000000971","MF)골든직사각2호 MF33207",0,3700],["2900000000988","MF)골든직사각3호 MF33208",0,5600],["2900000000995","MF)골든직사각5호 MF33210",0,9500],["2900000001008","MF)골든직사각12 BRC-",0,0],["2900000001015","MF)골든직사각13 QHK-",0,0],["2900000001022","MF)칼국수볼15 MF3700",0,45500],["2900000001039","MF)장직야채접시16 MF40",0,20000],["2900000001046","MF)장직야채접시20 MF50",0,23500],["2900000001053","MF)장직야채접시28 MF70",0,34500],["2900000001060","MF)굽찬기3.5 MF4303B",0,1700],["2900000001077","MF)굽찬기4.5 MF4304B",0,2600],["2900000001084","MF)굽찬기5.5 MF4305B",0,3300],["2900000001091","MF)굽찬기6.5 MF4306B",0,4200],["2900000001107","MF)굽찬기5호 HT-",0,0],["2900000001114","MF)다이아접시8 TRR-",0,0],["2900000001121","MF)다이아접시9 TCB-",0,0],["2900000001138","MF)다이아접시10 KFK-",0,0],["2900000001145","MF)다이아접시11 BFT-",0,0],["2900000001152","MF)다이아접시12 QQQ-",0,0],["2900000001169","MF)다이아접시13 FH-",0,0],["2900000001176","MF)다이아접시14 ST-",0,0],["2900000001183","MF)다이아접시16 RRBB-",0,0],["2900000001190","MF)굽5볼 MF44055B",0,3400],["2900000001206","MF)굽4볼 MF4405B",0,3300],["2900000001213","MF)굽6볼 MF4406B",0,4200],["2900000001220","MF)굽7볼 MF4407B",0,6700],["2900000001237","MF)굽8볼 MF4408B",0,8700],["2900000001244","MF)굽9볼 MF4409B",0,10300],["2900000001251","MF)돔부리볼(소)몸체 MF4504B",0,3700],["2900000001268","MF)돔부리볼(소)뚜껑 MF4504",0,2700],["2900000001275","MF)돔부리볼(대)몸체 MF4505B",0,4800],["2900000001282","MF)돔부리볼(대)뚜껑 MF4505",0,3300],["2900000001299","MF)사각4볼 MF5504",0,3700],["2900000001305","MF)사각5볼 MF5505B",0,4300],["2900000001312","MF)사각6볼 MF4406B",0,5500],["2900000001329","MF)사각7볼 MF4407B",0,7600],["2900000001336","MF)사각8볼 MF5508B",0,8600],["2900000001343","MF)사각9볼 MF5509B",0,10000],["2900000001350","MF)사각10볼 MF5510B",0,12200],["2900000001367","MF)깊은원형접시8 MF9190",0,7600],["2900000001374","MF)깊은원형접시9 MF9220",0,10000],["2900000001381","MF)깊은원형접시10 MF9260",0,12200],["2900000001398","MF)깊은원형접시12 MF9290",0,16500],["2900000001404","MF)깊은원형접시13 MF9320",0,23000],["2900000001411","MF)깊은원형접시14 MF9350",0,27500],["2900000001428","MF)깊은원형접시15 RKFB-",0,0],["2900000001435","MF)원형5볼 MFV4002",0,7000],["2900000001442","MF)원형6볼 MFV4002",0,5600],["2900000001459","MF)원형7볼 MFV4003",0,9700],["2900000001466","MF)원형8볼 MFV4004",0,14700],["2900000001473","MF)원형9볼 MFV4005",0,18000],["2900000001480","MF)원형10볼 RTOK-",0,0],["2900000001497","MF)원형11볼 RFRB-",0,0],["2900000001503","부)삼구접시 20132HG",0,14500],["2900000001510","부)퓨전웨이브사각접시 29166HG",0,8800],["2900000001527","부)직사각회접시1호 29721HG",0,9200],["2900000001541","회)원형높은회받침볼 RH84",0,10600],["2900000001558","회)원형낮은회받침볼 RL82",0,7300],["2900000001565","회)원형돔회받침볼 RR8",0,9800],["2900000001572","회)사각높은회받침볼 SH84",0,11800],["2900000001589","회)사각낮은회받침볼 SL82",0,8100],["2900000001640","부)직사각회접시2 29733HG",0,18500],["2900000001657","부)직사각회접시3호 29734HG",0,21000],["2900000001664","부)사경면기 소 33271HG",0,10900],["2900000001671","부)사경면기 중 33272HG",0,18500],["2900000001688","부)사경면기 대 33276HG",0,20500],["2900000001695","부)퓨전가리비볼 소 36420",0,7100],["2900000001701","부)삼각볼 36442HG",0,11500],["2900000001718","부)사각앞접시 60074HG",0,6500],["2900000001725","부)깊은죽공기 B108HG",0,4800],["2900000001749","부)굽찬기3.5 B303HG",0,1800],["2900000001756","부)굽찬기4.5 B304HG",0,2700],["2900000001763","부)굽찬기5.5 B305HG",0,3500],["2900000001770","부)굽찬기6.5 B306HG",0,4500],["2900000001787","부)우동기 B418HG",0,8200],["2900000001794","부)짜장기 중 B421HG",0,7000],["2900000001800","부)짜장기 대 B424HG",0,8300],["2900000001817","부)특면기 B426HG",0,11000],["2900000001824","부)웰빙스톤컵 C1813HG",0,2700],["2900000001831","부)골컵 C184HG",0,3600],["2900000001848","부)원형접시7 D1107HG",0,4500],["2900000001855","부)원형접시8 D1108HG",0,5600],["2900000001862","부)원형접시9 D1109HG",0,6800],["2900000001879","부)원형접시10 D111HG",0,9200],["2900000001886","부)원형접시11 D1111HG",0,10000],["2900000001893","부)원형접시12 D1112HG",0,13500],["2900000001909","부)원형접시13 D1113HG",0,15500],["2900000001916","부)원형접시14 D1114HG",0,21000],["2900000001923","부)타원접시8 D2208HG",0,4000],["2900000001930","부)타원접시9 D2209HG",0,5000],["2900000001947","부)타원접시10 D2210HG",0,6200],["2900000001954","부)타원접시11 D2211HG",0,7300],["2900000001961","부)타원접시12 D2212HG",0,9900],["2900000001978","부)사각접시10 D3010HG",0,9200],["2900000001985","부)사각접시11 D3011HG",0,11000],["2900000001992","부)사각접시12 D3012HG",0,13800],["2900000002005","부)다이아사각접시 소 D3308HG",0,7000],["2900000002012","부)다이아사각접시 중 D3309HG",0,11000],["2900000002029","부)다이야사각접시 대 D3311HG",0,17000],["2900000002036","부)직타원2절 소 D412HG",0,2900],["2900000002043","부)직타원2절 중 D413HG",0,4800],["2900000002050","부)덴다시 DS11HG",0,3800],["2900000002067","부)하이젬 단접시 HG067",0,4100],["2900000002074","부)스텐드정사각 볼 소 HGCS1717",0,13000],["2900000002081","부)스텐드정사각볼 중 HGCS2020",0,16600],["2900000002098","부)스텐드정사각볼 대 HGCS2323",0,22000],["2900000002104","부)스탠드나뭇잎접시 HGLF3024",0,28700],["2900000002111","부)스탠드편장직사각소 HGLP3715",0,23500],["2900000002128","부)스탠드편장직사각 중 HGLP4416",0,33000],["2900000002135","부)스탠드편장직사각 대 HGLP5216",0,39000],["2900000002142","부)퓨젼스탠드타원볼 HGOV3119",0,24800],["2900000002159","부)스탠드장타원접시 HGOV3817",0,20000],["2900000002166","부)스탠드직사각8 HGP2115",0,14900],["2900000002173","부)스탠드직사각11 HGP2919",0,27600],["2900000002180","부)스탠드직사각14 HGP3424",0,33000],["2900000002197","부)스탠드마름모접시 HGPP2929",0,36500],["2900000002203","부)스탠드특원형11.5 HGRP290",0,30000],["2900000002210","부)스탠드편원형12 HGRP310",0,33500],["2900000002227","부)골든직사각접시2호 KD3207HG",0,4000],["2900000002234","부)골든직사각접시3호 KD3208HG",0,5400],["2900000002241","부)골든직사각접시4호 KD3209HG",0,7000],["2900000002258","부)골든타원접시1호 KD3401HG",0,14500],["2900000002265","부)골든타원접시2호 KD3402HG",0,16600],["2900000002272","부)코드코4볼 KD504HG",0,3600],["2900000002289","부)코드코5.5볼 KD5055HG",0,5200],["2900000002296","부)코드코5볼 KD505HG",0,4300],["2900000002326","부)코드코6볼 KD506HG",0,5700],["2900000002340","부)코드코8볼 KD508HG",0,9700],["2900000002357","부)코드코7볼 KD507HG",0,7200],["2900000002364","부)코드코9볼 KD509HG",0,11000],["2900000002371","부)퓨전볼5볼 KMB445",0,4700],["2900000002388","부)퓨전볼6볼 KMB446",0,6300],["2900000002395","부)퓨전볼7볼 KMB447",0,8700],["2900000002401","부)퓨전볼8볼 KMB445",0,10800],["2900000002418","부)퓨전볼9볼 KMB449",0,13000],["2900000002425","부)웰빙웨이브밥공기 RB115L",0,5300],["2900000002432","부)골든직사각접시12 RD3013HG",0,13300],["2900000002449","부)골든직사각접시16 RD4015HG",0,22500],["2900000002456","부)사각5볼 SB505HG",0,4200],["2900000002470","부)사각7.5볼 SB5075HG",0,9500],["2900000002487","부)사각7볼 SB507HG",0,8000],["2900000002494","부)사각8볼 SB508HG",0,10000],["2900000002500","부)사각9볼 SB509HG",0,12500],["2900000002517","부)쌍초장기 SD150HG",0,3400],["2900000002524","부)쌍사각종지 SD160HG",0,4500],["2900000002548","부)사각찬기1호 SD301HG",0,2300],["2900000002555","부)사각찬기2호 SD302HG",0,3000],["2900000002562","사각찬기3호",0,3100],["2900000002579","부)사각찬기3호 SD303HG",0,4000],["2900000002586","부)사각찬기4호 SD304HG",0,5000],["2900000002593","부)단초장기 SD75HG",0,2000],["2900000002609","부)단사각종지 SD80HG",0,3800],["2900000002616","부)퓨전조개종지 SS12",0,4600],["2900000002623","부)깊은종지 SS9HG",0,3600],["2900000002630","부)웰빙신사각접시1호 WB335",0,2800],["2900000002647","부)웰빙신사각접시2호 WB345",0,3800],["2900000002654","부)웰빙신사각접시3호 WB355",0,4700],["2900000002661","부)웰빙신사각접시4호 WB360",0,5700],["2900000002678","부)웰빙신사각접시5호 WB370",0,7200],["2900000002685","부)골라면기 중 WB6607HG",0,12500],["2900000002692","부)웰빙한식찬기3.5 WK353",0,2800],["2900000002708","부)웰빙한식찬기4.5 WK354",0,3700],["2900000002715","부)웰빙한식찬기5.5 WK355",0,4700],["2900000002722","부)웰빙한식찬기6.5 WK356",0,5200]];</script>
 <script>
 const $=id=>document.getElementById(id);
-let items={},mode='in',stream=null,timer=null,zr=null,last={c:'',t:0},cur=null;
-try{items=JSON.parse(localStorage.getItem('inv.v1')||'{}')||{}}catch(e){items={}}
-let IDX=null;
-function save(){IDX=null;try{localStorage.setItem('inv.v1',JSON.stringify(items))}catch(e){}}
-const PRICE={};SEED.forEach(r=>{PRICE[r[0]]=r[3]});
-const won=n=>Number(n).toLocaleString('ko-KR')+'원';
-function pr(k){const t=items[k];return t&&t.price!=null?t.price:PRICE[k]}
+const DEF=[["013366061196","한오백년깔대기 특대","",2000],["0133660611962","한오백년깔대기 특대","",3000],["18805353001402","풍년압력솥10인","",125000],["18805353008500","풍년압력솥20인(10.5L","10.5L",255000],["1880535300863","풍년압력솥25인(13.5L","13.5L",274000],["18805353008708","풍년압력솥30인(15L","15L",252000],["18805353008807","풍년압력솥40인(20L","20L",332000],["18805353008906","풍년압력솥50인(40C","",371000],["1880535318","풍년압력솥8인","",157000],["18805353180756","풍년압력솥12인용","9리터",168000],["2000095050179","엣지갤럭시매트大","60*90",25000],["2000095195818","엣지갤럭시매트小","40*70",16700],["2000095380818","엣지육각그물中매트","50*80",22000],["2001800019283","나무수저분","",1500],["2555090018636","엣지육각그물매트","90*120",50000],["2555090019473","엣지갤럭시매트中","50*80",22000],["2555090019534","엣지육각그물大매트","60*90",25000],["2555090019558","엣지육각그물小매트","40*70",16700],["2555090021377","산돌)어서매트大","60*90",17000],["2900000000025","유경진공저분B(민자)","",4000],["2900000000032","장미도마1","",21000],["2900000000049","장미도마2","",25000],["2900000000056","장미도마3","",29700],["2900000000063","소스컵받침(깊은2구","",5000],["2900000000070","소스컵받침(낮은2구","",5000],["2900000000087","소스컵받침(깊은3구","",7700],["2900000000094","소스컵받침(낮은3구","",7700],["2900000000100","유경이중물컵(라인","",2800],["2900000000117","유경이중물컵(민","",2400],["2900000000124","유경이중물컵(민.샤틴","",2400],["2900000000131","장미사각도마","",26500],["2900000000155","유경진공수저","",2300],["2900000000162","유경진공수저(샤틴","",2300],["2900000000179","유경진공저분B(체크","",400],["2900000000254","옥저분","",450],["2900000000261","옥양식스푼.중","",700],["2900000000278","옥양식스푼.대","",700],["2900000000285","옥양식포크.중","",900],["2900000000292","옥양식포크.대","",1000],["2900000000308","옥양식나이프","",1400],["2900000000421","양은직쟁반.지팬","",18000],["2900000000469","잡화","",1000],["2900000000476","MF)수저","09027",1500],["2900000000483","MF)막걸리잔","MF0112",3300],["2900000000490","MF)줄무늬원형찜기12","MF01712",14500],["2900000000506","MF)줄무늬원형찜기13","MF01713",17000],["2900000000513","MF)줄무늬원형찜기14","MF01714",21500],["2900000000520","MF)줄무늬원형찜기16","RHK",0],["2900000000537","MF)쌍초장","MF1150D",2800],["2900000000544","MF)민컵","MF1183C",3100],["2900000000551","MF)골컵","MF1184C",3200],["2900000000568","MF)덴다시","MF11B",3000],["2900000000575","MF)원형접시7","MF1307",4500],["2900000000582","MF)원형접시8","MF1308",5600],["2900000000599","MF)원형접시9","MF1309",6600],["2900000000605","MF)원형접시10","MF1310",8400],["2900000000612","MF)원형접시11","MF1311",9700],["2900000000629","MF)원형접시12","MF1312",13500],["2900000000636","MF)원형접시13","MF1313",15000],["2900000000643","MF)원형접시14","MF1314",18000],["2900000000650","MF)원형접시16","MF1316",23000],["2900000000667","MF)단초장기","MF175D",1900],["2900000000674","MF)줄무늬앞접시4","MF22504",3600],["2900000000681","MF)줄무늬생선접시","MF22505",8200],["2900000000698","MF)줄무늬직사각8","MF22508",8000],["2900000000704","MF)줄무늬직사각12","MF22512",14000],["2900000000711","MF)줄무늬직사각14","MF22514",20500],["2900000000735","MF)줄무늬직사각16","RTTR-",0],["2900000000742","MF)줄무늬직사각18","RCCR-",0],["2900000000759","MF)타원접시6","MF2306",3700],["2900000000766","MF)타원접시8","MF2308",4300],["2900000000773","MF)타원접시9","MF2309",5400],["2900000000780","MF)타원접시10","MF2310",6800],["2900000000797","MF)타원접시11","MF2311",8200],["2900000000803","MF)타원접시12","MF2312",9800],["2900000000810","MF)타원접시13","MF2313",11800],["2900000000827","MF)타원접시14","QH",0],["2900000000834","MF)타원접시16","MF2316",17800],["2900000000841","MF)칼국수볼10","MF2500",17500],["2900000000858","MF)칼국수볼12","MF3000",29600],["2900000000865","MF)칼국수볼13","MF3300",36500],["2900000000872","MF)사각찬기1","MF3301B",2300],["2900000000889","MF)사각찬기2","MF2302",3100],["2900000000896","MF)사각찬기3","MF3303D",3800],["2900000000902","MF)사각찬기4","MF3304",4500],["2900000000919","MF)웨이브찬기3.5","MF33035B",1700],["2900000000926","MF)웨이브찬기4.5","MF33045",2600],["2900000000933","MF)웨이브찬기5.5호","MF33055",3200],["2900000000940","MF)웨이브찬기6.5호","MF33065B",4300],["2900000000957","MF)웨이브찬기5호","HFB-",0],["2900000000964","MF)골든직사각1호","MF33206",3000],["2900000000971","MF)골든직사각2호","MF33207",3700],["2900000000988","MF)골든직사각3호","MF33208",5600],["2900000000995","MF)골든직사각5호","MF33210",9500],["2900000001008","MF)골든직사각12","BRC-",0],["2900000001015","MF)골든직사각13","QHK-",0],["2900000001022","MF)칼국수볼15","MF3700",45500],["2900000001039","MF)장직야채접시16","MF40",20000],["2900000001046","MF)장직야채접시20","MF50",23500],["2900000001053","MF)장직야채접시28","MF70",34500],["2900000001060","MF)굽찬기3.5","MF4303B",1700],["2900000001077","MF)굽찬기4.5","MF4304B",2600],["2900000001084","MF)굽찬기5.5","MF4305B",3300],["2900000001091","MF)굽찬기6.5","MF4306B",4200],["2900000001107","MF)굽찬기5호","HT-",0],["2900000001114","MF)다이아접시8","TRR-",0],["2900000001121","MF)다이아접시9","TCB-",0],["2900000001138","MF)다이아접시10","KFK-",0],["2900000001145","MF)다이아접시11","BFT-",0],["2900000001152","MF)다이아접시12","QQQ-",0],["2900000001169","MF)다이아접시13","FH-",0],["2900000001176","MF)다이아접시14","ST-",0],["2900000001183","MF)다이아접시16","RRBB-",0],["2900000001190","MF)굽5볼","MF44055B",3400],["2900000001206","MF)굽4볼","MF4405B",3300],["2900000001213","MF)굽6볼","MF4406B",4200],["2900000001220","MF)굽7볼","MF4407B",6700],["2900000001237","MF)굽8볼","MF4408B",8700],["2900000001244","MF)굽9볼","MF4409B",10300],["2900000001251","MF)돔부리볼(소)몸체","MF4504B",3700],["2900000001268","MF)돔부리볼(소)뚜껑","MF4504",2700],["2900000001275","MF)돔부리볼(대)몸체","MF4505B",4800],["2900000001282","MF)돔부리볼(대)뚜껑","MF4505",3300],["2900000001299","MF)사각4볼","MF5504",3700],["2900000001305","MF)사각5볼","MF5505B",4300],["2900000001312","MF)사각6볼","MF4406B",5500],["2900000001329","MF)사각7볼","MF4407B",7600],["2900000001336","MF)사각8볼","MF5508B",8600],["2900000001343","MF)사각9볼","MF5509B",10000],["2900000001350","MF)사각10볼","MF5510B",12200],["2900000001367","MF)깊은원형접시8","MF9190",7600],["2900000001374","MF)깊은원형접시9","MF9220",10000],["2900000001381","MF)깊은원형접시10","MF9260",12200],["2900000001398","MF)깊은원형접시12","MF9290",16500],["2900000001404","MF)깊은원형접시13","MF9320",23000],["2900000001411","MF)깊은원형접시14","MF9350",27500],["2900000001428","MF)깊은원형접시15","RKFB-",0],["2900000001435","MF)원형5볼","MFV4002",7000],["2900000001442","MF)원형6볼","MFV4002",5600],["2900000001459","MF)원형7볼","MFV4003",9700],["2900000001466","MF)원형8볼","MFV4004",14700],["2900000001473","MF)원형9볼","MFV4005",18000],["2900000001480","MF)원형10볼","RTOK-",0],["2900000001497","MF)원형11볼","RFRB-",0],["2900000001503","부)삼구접시","20132HG",14500],["2900000001510","부)퓨전웨이브사각접시","29166HG",8800],["2900000001527","부)직사각회접시1호","29721HG",9200],["2900000001541","회)원형높은회받침볼","RH84",10600],["2900000001558","회)원형낮은회받침볼","RL82",7300],["2900000001565","회)원형돔회받침볼","RR8",9800],["2900000001572","회)사각높은회받침볼","SH84",11800],["2900000001589","회)사각낮은회받침볼","SL82",8100],["2900000001640","부)직사각회접시2","29733HG",18500],["2900000001657","부)직사각회접시3호","29734HG",21000],["2900000001664","부)사경면기 소","33271HG",10900],["2900000001671","부)사경면기 중","33272HG",18500],["2900000001688","부)사경면기 대","33276HG",20500],["2900000001695","부)퓨전가리비볼 소","36420",7100],["2900000001701","부)삼각볼","36442HG",11500],["2900000001718","부)사각앞접시","60074HG",6500],["2900000001725","부)깊은죽공기","B108HG",4800],["2900000001749","부)굽찬기3.5","B303HG",1800],["2900000001756","부)굽찬기4.5","B304HG",2700],["2900000001763","부)굽찬기5.5","B305HG",3500],["2900000001770","부)굽찬기6.5","B306HG",4500],["2900000001787","부)우동기","B418HG",8200],["2900000001794","부)짜장기 중","B421HG",7000],["2900000001800","부)짜장기 대","B424HG",8300],["2900000001817","부)특면기","B426HG",11000],["2900000001824","부)웰빙스톤컵","C1813HG",2700],["2900000001831","부)골컵","C184HG",3600],["2900000001848","부)원형접시7","D1107HG",4500],["2900000001855","부)원형접시8","D1108HG",5600],["2900000001862","부)원형접시9","D1109HG",6800],["2900000001879","부)원형접시10","D111HG",9200],["2900000001886","부)원형접시11","D1111HG",10000],["2900000001893","부)원형접시12","D1112HG",13500],["2900000001909","부)원형접시13","D1113HG",15500],["2900000001916","부)원형접시14","D1114HG",21000],["2900000001923","부)타원접시8","D2208HG",4000],["2900000001930","부)타원접시9","D2209HG",5000],["2900000001947","부)타원접시10","D2210HG",6200],["2900000001954","부)타원접시11","D2211HG",7300],["2900000001961","부)타원접시12","D2212HG",9900],["2900000001978","부)사각접시10","D3010HG",9200],["2900000001985","부)사각접시11","D3011HG",11000],["2900000001992","부)사각접시12","D3012HG",13800],["2900000002005","부)다이아사각접시 소","D3308HG",7000],["2900000002012","부)다이아사각접시 중","D3309HG",11000],["2900000002029","부)다이야사각접시 대","D3311HG",17000],["2900000002036","부)직타원2절 소","D412HG",2900],["2900000002043","부)직타원2절 중","D413HG",4800],["2900000002050","부)덴다시","DS11HG",3800],["2900000002067","부)하이젬 단접시","HG067",4100],["2900000002074","부)스텐드정사각 볼 소","HGCS1717",13000],["2900000002081","부)스텐드정사각볼 중","HGCS2020",16600],["2900000002098","부)스텐드정사각볼 대","HGCS2323",22000],["2900000002104","부)스탠드나뭇잎접시","HGLF3024",28700],["2900000002111","부)스탠드편장직사각소","HGLP3715",23500],["2900000002128","부)스탠드편장직사각 중","HGLP4416",33000],["2900000002135","부)스탠드편장직사각 대","HGLP5216",39000],["2900000002142","부)퓨젼스탠드타원볼","HGOV3119",24800],["2900000002159","부)스탠드장타원접시","HGOV3817",20000],["2900000002166","부)스탠드직사각8","HGP2115",14900],["2900000002173","부)스탠드직사각11","HGP2919",27600],["2900000002180","부)스탠드직사각14","HGP3424",33000],["2900000002197","부)스탠드마름모접시","HGPP2929",36500],["2900000002203","부)스탠드특원형11.5","HGRP290",30000],["2900000002210","부)스탠드편원형12","HGRP310",33500],["2900000002227","부)골든직사각접시2호","KD3207HG",4000],["2900000002234","부)골든직사각접시3호","KD3208HG",5400],["2900000002241","부)골든직사각접시4호","KD3209HG",7000],["2900000002258","부)골든타원접시1호","KD3401HG",14500],["2900000002265","부)골든타원접시2호","KD3402HG",16600],["2900000002272","부)코드코4볼","KD504HG",3600],["2900000002289","부)코드코5.5볼","KD5055HG",5200],["2900000002296","부)코드코5볼","KD505HG",4300],["2900000002326","부)코드코6볼","KD506HG",5700],["2900000002340","부)코드코8볼","KD508HG",9700],["2900000002357","부)코드코7볼","KD507HG",7200],["2900000002364","부)코드코9볼","KD509HG",11000],["2900000002371","부)퓨전볼5볼","KMB445",4700],["2900000002388","부)퓨전볼6볼","KMB446",6300],["2900000002395","부)퓨전볼7볼","KMB447",8700],["2900000002401","부)퓨전볼8볼","KMB445",10800],["2900000002418","부)퓨전볼9볼","KMB449",13000],["2900000002425","부)웰빙웨이브밥공기","RB115L",5300],["2900000002432","부)골든직사각접시12","RD3013HG",13300],["2900000002449","부)골든직사각접시16","RD4015HG",22500],["2900000002456","부)사각5볼","SB505HG",4200],["2900000002470","부)사각7.5볼","SB5075HG",9500],["2900000002487","부)사각7볼","SB507HG",8000],["2900000002494","부)사각8볼","SB508HG",10000],["2900000002500","부)사각9볼","SB509HG",12500],["2900000002517","부)쌍초장기","SD150HG",3400],["2900000002524","부)쌍사각종지","SD160HG",4500],["2900000002548","부)사각찬기1호","SD301HG",2300],["2900000002555","부)사각찬기2호","SD302HG",3000],["2900000002562","사각찬기3호","",3100],["2900000002579","부)사각찬기3호","SD303HG",4000],["2900000002586","부)사각찬기4호","SD304HG",5000],["2900000002593","부)단초장기","SD75HG",2000],["2900000002609","부)단사각종지","SD80HG",3800],["2900000002616","부)퓨전조개종지","SS12",4600],["2900000002623","부)깊은종지","SS9HG",3600],["2900000002630","부)웰빙신사각접시1호","WB335",2800],["2900000002647","부)웰빙신사각접시2호","WB345",3800],["2900000002654","부)웰빙신사각접시3호","WB355",4700],["2900000002661","부)웰빙신사각접시4호","WB360",5700],["2900000002678","부)웰빙신사각접시5호","WB370",7200],["2900000002685","부)골라면기 중","WB6607HG",12500],["2900000002692","부)웰빙한식찬기3.5","WK353",2800],["2900000002708","부)웰빙한식찬기4.5","WK354",3700],["2900000002715","부)웰빙한식찬기5.5","WK355",4700],["2900000002722","부)웰빙한식찬기6.5","WK356",5200]];
+let DATA=[],MAP={},hist=[];
+const CH='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=s=>[...s].map(c=>{const x=c.charCodeAt(0)-44032;return x>=0&&x<11172?CH[Math.floor(x/588)]:c}).join('');
 const norm=c=>String(c).replace(/^0+/,'');
-function find(c){if(items[c])return c;if(!IDX){IDX={};for(const k in items)IDX[norm(k)]=k}return IDX[norm(c)]}
-try{if(!localStorage.getItem('inv.seeded')){SEED.forEach(r=>{if(!items[r[0]])items[r[0]]={name:r[1],qty:r[2]}});save();localStorage.setItem('inv.seeded','1')}}catch(e){if(!Object.keys(items).length)SEED.forEach(r=>{items[r[0]]={name:r[1],qty:r[2]}})}
-function say(t,c){const m=$('msg');m.textContent=t;m.style.color=c||'var(--tx)'}
-
-function tab(n){$('v1').classList.toggle('hide',n!==1);$('v2').classList.toggle('hide',n!==2);
- $('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2);
- if(n===2)render();else{}}
-$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
-function setMode(m){mode=m;$('mIn').classList.toggle('on',m==='in');$('mOut').classList.toggle('on',m==='out')}
-$('mIn').onclick=()=>setMode('in');$('mOut').onclick=()=>setMode('out');
-
-function handle(code){
- code=String(code).trim();if(!code)return;
- if($('modal').classList.contains('on'))return;
- if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
- const k0=find(code),it=k0?items[k0]:null;
- if(it){
-  const pv=it.qty;it.qty=Math.max(0,it.qty+(mode==='in'?1:-1));save();
-  say(`${it.name}\n${pr(k0)!=null?'판매가 '+won(pr(k0))+' · ':''}${mode==='in'?'입고':'출고'} → 현재 ${it.qty}개`,mode==='in'?'var(--ok)':'var(--no)');beep(mode==='in'?880:520);addLog(k0,it.name,pv,it.qty);op({a:'adj',c:k0,d:it.qty-pv});
- }else{beep(300);openModal(code,null)}
+const won=n=>n==null?'가격 없음':Number(n).toLocaleString('ko-KR')+'원';
+function build(a,label){
+ DATA=a.map(r=>({c:r[0],n:r[1],s:r[2],p:r[3],h:(r[1]+' '+r[2]+' '+r[0]).toLowerCase(),ch:cho(r[1])}));
+ MAP={};DATA.forEach(d=>{MAP[norm(d.c)]=d});
+ $('cnt').textContent=DATA.length.toLocaleString('ko-KR')+'개 상품';$('src').textContent=label;
 }
-$('manBtn').onclick=()=>{handle($('man').value);$('man').value=''};
-$('man').addEventListener('keydown',e=>{if(e.key==='Enter')$('manBtn').click()});
-
-function openModal(code,it){
- cur=code;$('mc').textContent=code;$('mn').value=it?it.name:'';$('mq').value=it?it.qty:1;$('mp').value=it&&pr(code)!=null?pr(code):'';
- $('mt').textContent=it?'상품 수정':'새 상품 등록';$('md').classList.toggle('hide',!it);
- $('modal').classList.add('on');setTimeout(()=>$('mn').focus(),50);
-}
-function closeModal(){$('modal').classList.remove('on');cur=null}
-$('mx').onclick=()=>{last={c:cur,t:Date.now()+4000};closeModal()};
-$('ms').onclick=()=>{
- const name=$('mn').value.trim();if(!name){$('mn').focus();return}
- const qty=Math.max(0,parseInt($('mq').value)||0);
- const isNew=!items[cur];const pv0=$('mp').value.trim();items[cur]={name,qty};if(pv0!=='')items[cur].price=Math.max(0,parseInt(pv0)||0);save();if(isNew)addLog(cur,name,0,qty,'등록');op({a:'set',c:cur,n:name,q:qty,p:pr(cur)==null?null:pr(cur)});say(`${name} 저장됨 (${qty}개)`,'var(--ok)');closeModal();render();
-};
-$('md').onclick=()=>{if(cur&&items[cur]){op({a:'del',c:cur});delete items[cur];save();render()}closeModal()};
-
-function render(){
- const f=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';
- let keys=Object.keys(items).filter(k=>!f||k.includes(f)||items[k].name.toLowerCase().includes(f)).sort((x,y)=>items[x].name<items[y].name?-1:1);
- $('t2').textContent=`재고 (${Object.keys(items).length})`;
- const total=keys.length;keys=keys.slice(0,100);
- if(!total){L.innerHTML='<div class="empty">등록된 상품이 없어요</div>';return}
- keys.forEach(k=>{
-  const it=items[k],r=document.createElement('div');r.className='item';
+function load(){let a=null;try{a=JSON.parse(localStorage.getItem('pc.data')||'null')}catch(e){}
+ if(a&&a.length)build(a,'불러온 엑셀');else build(DEF,'기본 데이터')}
+function show(list){
+ const L=$('list');L.innerHTML='';
+ if(!list.length){L.innerHTML='<div class="empty">표시할 상품이 없어요</div>';return}
+ list.forEach(d=>{
+  const r=document.createElement('div');r.className='item';
   const n=document.createElement('div');n.className='n';
-  const b=document.createElement('b');b.textContent=it.name;
-  const s=document.createElement('small');s.textContent=k+(pr(k)!=null?' · '+won(pr(k)):'');n.append(b,s);n.onclick=()=>openModal(k,it);
-  const q=document.createElement('div');q.className='q';
-  const mi=document.createElement('button');mi.textContent='−';
-  const sp=document.createElement('span');sp.textContent=it.qty;
-  const pl=document.createElement('button');pl.textContent='+';
-  mi.onclick=()=>{if(it.qty>0){it.qty--;op({a:'adj',c:k,d:-1})}save();sp.textContent=it.qty};
-  pl.onclick=()=>{it.qty++;op({a:'adj',c:k,d:1});save();sp.textContent=it.qty};
-  q.append(mi,sp,pl);r.append(n,q);L.append(r);
+  const b=document.createElement('b');b.textContent=d.n;
+  const s=document.createElement('small');s.textContent=(d.s?d.s+' · ':'')+d.c;n.append(b,s);
+  const p=document.createElement('div');p.className='pr';p.textContent=won(d.p);
+  r.append(n,p);r.onclick=()=>pick(d);L.append(r);
  });
- if(total>100){const m=document.createElement('div');m.className='empty';m.textContent=`${total}개 중 100개만 표시 · 검색해서 찾아 주세요`;L.append(m)}
 }
-$('q').oninput=render;
-$('copy').onclick=async()=>{
- const csv='바코드,이름,수량,판매가\n'+Object.keys(items).map(k=>`${k},"${items[k].name.replace(/"/g,'""')}",${items[k].qty},${pr(k)??''}`).join('\n');
- try{await navigator.clipboard.writeText(csv);$('copy').textContent='복사됨 ✓'}catch(e){$('copy').textContent='복사 실패'}
- setTimeout(()=>$('copy').textContent='재고 목록 복사 (CSV)',1800);
-};
-
+function search(){
+ const q=$('q').value.trim().toLowerCase();
+ if(!q){show(hist);$('rc').textContent=hist.length?'최근 조회한 상품':'상품명을 검색하거나 바코드를 스캔하세요';return}
+ const ts=q.split(/\s+/);
+ const res=DATA.filter(d=>ts.every(t=>d.h.includes(t)||(/^[ㄱ-ㅎ]+$/.test(t)&&d.ch.includes(t))));
+ show(res.slice(0,50));
+ $('rc').textContent=res.length?(res.length>50?res.length+'개 중 50개 표시 · 검색어를 더 입력해 보세요':res.length+'개'):'검색 결과가 없어요';
+}
+function big(d,code){
+ const c=$('res');c.classList.remove('hide','bad');c.innerHTML='';
+ const mk=(cls,t)=>{const e=document.createElement('div');e.className=cls;e.textContent=t;c.append(e)};
+ if(d){mk('nm',d.n);mk('sub',(d.s?d.s+' · ':'')+d.c);mk('big',won(d.p))}
+ else{c.classList.add('bad');mk('nm','등록되지 않은 바코드');mk('sub',code);mk('big','가격 정보 없음')}
+}
+function pick(d){
+ big(d);hist=[d,...hist.filter(x=>x!==d)].slice(0,15);
+ if(!$('q').value.trim())search();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+$('q').addEventListener('input',search);
+$('q').addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;const v=$('q').value.trim();
+ if(/^\d{6,}$/.test(v)){const d=MAP[norm(v)];if(d){pick(d)}else big(null,v);$('q').value='';search();$('q').blur()}
+});
+let AC=null;
+function beep(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.12)}catch(e){}}
+function onCode(code){
+ const d=MAP[norm(code)];
+ if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+ if(d){beep(880);pick(d)}else{beep(300);big(null,code)}
+}
+let stream=null,timer=null,camLast=null,camT=0,WL=null;
+function camHit(c){camT=Date.now();if(c===camLast)return;camLast=c;onCode(c)}
+function camMiss(){if(Date.now()-camT>500)camLast=null}
 async function startCam(){
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
   try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():null;if(cp&&cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
-  $('vid').srcObject=stream;await $('vid').play();$('cam').classList.add('on');
-  $('camBtn').textContent='스캔 중지';say('연속 스캔 중 · 바코드를 차례로 비춰 주세요');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{WL=w}).catch(()=>{})}catch(e){}
+  $('vid').srcObject=stream;await $('vid').play();$('cam').classList.add('on');$('camBtn').textContent='■ 중지';
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{WL=w}).catch(()=>{})}catch(e){}
   const dbg=$('dbg');
   let det=null;try{if('BarcodeDetector' in window)det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']})}catch(e){det=null}
   let mfr=null,hs=null;
@@ -186,85 +145,42 @@ async function startCam(){
    if(n%4===0)dbg.textContent='인식 엔진: '+eng+' · '+n+'회 분석 · 영상 '+$('vid').videoWidth+'×'+$('vid').videoHeight;
    bz=false;
   },250);
-  if(!det&&!mfr)say('이 브라우저는 스캔을 지원하지 않아요. 직접 입력을 써 주세요','var(--no)');
- }catch(e){stopCam();say('카메라를 켤 수 없어요. 권한을 확인하거나 아래 직접 입력을 써 주세요','var(--no)')}
+  if(!det&&!mfr)dbg.textContent='이 브라우저는 스캔을 지원하지 않아요. 바코드 숫자를 검색칸에 입력해 주세요';
+ }catch(e){stopCam();$('dbg').textContent='카메라를 켤 수 없어요. 브라우저의 카메라 권한을 확인해 주세요'}
 }
 function stopCam(){
  if(timer){clearInterval(timer);timer=null}
- if(zr){try{zr.reset()}catch(e){}zr=null}
  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
- $('cam').classList.remove('on');try{if(WL){WL.release();WL=null}}catch(e){}$('camBtn').textContent='카메라로 스캔 시작';
+ try{if(WL){WL.release();WL=null}}catch(e){}
+ $('cam').classList.remove('on');$('camBtn').textContent='📷 스캔';
 }
 $('camBtn').onclick=()=>stream?stopCam():startCam();
-$('picBtn').onclick=()=>$('pic').click();
-$('pic').onchange=async e=>{
+$('xlBtn').onclick=()=>$('xl').click();
+$('xl').onchange=async e=>{
  const f=e.target.files[0];e.target.value='';if(!f)return;
- say('바코드 분석 중...');const url=URL.createObjectURL(f);let code=null;
+ const m=$('imsg');m.textContent='엑셀을 읽는 중…';
  try{
-  if('BarcodeDetector' in window){try{const img=await createImageBitmap(f);const r=await new BarcodeDetector().detect(img);if(r.length)code=r[0].rawValue}catch(x){}}
-  if(!code&&window.ZXing){try{const res=await new ZXing.BrowserMultiFormatReader().decodeFromImageUrl(url);code=res.getText()}catch(x){}}
- }catch(x){}
- URL.revokeObjectURL(url);
- if(code){last={c:'',t:0};handle(code)}else say('바코드를 찾지 못했어요. 더 가까이서 선명하게 다시 찍어 주세요','var(--no)');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''});
+  const hi=rows.findIndex(r=>r.includes('상품코드')&&r.includes('상품명'));
+  if(hi<0){m.textContent='상품코드와 상품명 열을 찾지 못했어요';return}
+  const H=rows[hi],ic=H.indexOf('상품코드'),inm=H.indexOf('상품명'),isp=H.indexOf('규격'),ip=H.indexOf('판매가');
+  const out=[],seen=new Set();
+  rows.slice(hi+1).forEach(r=>{
+   const c=String(r[ic]||'').trim(),n=String(r[inm]||'').trim();
+   if(!c||!n||seen.has(c))return;seen.add(c);
+   let s=isp<0?'':String(r[isp]||'').trim().replace(/^\*+|\*+$/g,'').trim();if(s.length<2)s='';
+   const p=parseInt(String(ip<0?'':r[ip]).replace(/[^0-9]/g,''));
+   out.push([c,n,s,isNaN(p)?null:p]);
+  });
+  if(!out.length){m.textContent='불러올 상품이 없어요';return}
+  try{localStorage.setItem('pc.data',JSON.stringify(out))}catch(x){m.textContent='저장 공간이 부족해요';return}
+  load();search();m.textContent=out.length.toLocaleString('ko-KR')+'개 상품을 불러왔어요';
+ }catch(x){m.textContent='엑셀을 읽지 못했어요 (.xlsx 파일인지 확인해 주세요)'}
 };
-let WL=null,AC=null,logs=[],camLast=null,camT=0;
-function camHit(c){camT=Date.now();if(c===camLast)return;camLast=c;handle(c)}
-function camMiss(){if(Date.now()-camT>500)camLast=null}
-function beep(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.12)}catch(e){}}
-const logCard=document.createElement('div');logCard.className='card';
-logCard.innerHTML='<div class="row" style="justify-content:space-between"><b>최근 스캔</b><button class="g" id="undo" style="padding:6px 10px">되돌리기</button></div><div id="log"></div>';
-$('man').closest('.card').after(logCard);
-function drawLog(){const L=$('log');L.innerHTML='';if(!logs.length){L.innerHTML='<div class="empty">아직 스캔 기록이 없어요</div>';return}
- logs.slice(0,15).forEach(g=>{const r=document.createElement('div');r.className='item';const n=document.createElement('div');n.className='n';const b=document.createElement('b');b.textContent=g.name;const s=document.createElement('small');s.textContent=g.t+(pr(g.k)!=null?' · '+won(pr(g.k)):'');n.append(b,s);const q=document.createElement('b');
-  if(g.tag){q.textContent=g.tag+' '+g.now+'개';q.style.color='var(--ac)'}else{const d=g.now-g.pv;q.textContent=(d>=0?'+':'−')+Math.abs(d)+' → '+g.now+'개';q.style.color=d>=0?'var(--ok)':'var(--no)'}
-  r.append(n,q);L.append(r)})}
-function addLog(k,name,pv,now,tag){logs.unshift({k,name,pv,now,tag,t:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});if(logs.length>50)logs.pop();drawLog()}
-$('undo').onclick=()=>{const g=logs.shift();if(!g)return;if(g.tag){op({a:'del',c:g.k});delete items[g.k]}else if(items[g.k]){op({a:'adj',c:g.k,d:g.pv-items[g.k].qty});items[g.k].qty=g.pv}save();say(g.name+' 되돌렸어요');drawLog();render()};
-['mn','mq'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('ms').click()}));
-
-// 아래 따옴표 사이에 Apps Script 웹 앱 주소를 붙여넣어도 되고, 각 폰에서 ⚙ 서버 버튼으로 입력해도 돼요
-const SERVER_URL='';
-let API='';try{API=SERVER_URL||localStorage.getItem('inv.api')||''}catch(e){API=SERVER_URL}
-let pending=[],busy=false;
-try{pending=JSON.parse(localStorage.getItem('inv.pend')||'[]')}catch(e){pending=[]}
-const savePend=()=>{try{localStorage.setItem('inv.pend',JSON.stringify(pending))}catch(e){}};
-function setSt(t,c){$('st').textContent=t;$('st').style.color=c||'var(--mu)'}
-function op(o){if(!API)return;pending.push(o);savePend();flush()}
-async function post(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()}
-async function get(){return (await fetch(API+(API.includes('?')?'&':'?')+'a=list')).json()}
-async function flush(){
- if(busy||!API)return;busy=true;
- try{
-  while(pending.length){const o=pending[0],r=await post(o);
-   if(r&&r.ok&&r.q!=null&&o.a==='adj'&&items[o.c])items[o.c].qty=r.q;
-   pending.shift();savePend()}
-  setSt('● 공유 연결됨','var(--ok)');
- }catch(e){setSt('● 연결 끊김 ('+pending.length+'건 대기)','var(--no)')}
- busy=false;
-}
-async function pull(){
- if(!API||pending.length||busy)return;
- try{
-  let r=await get();if(!r.ok)throw 0;
-  if(!r.items.length){await post({a:'seed',items:SEED});r=await get()}
-  const ni={};r.items.forEach(x=>{ni[x[0]]={name:x[1],qty:x[2]};if(x[3]!=null)ni[x[0]].price=x[3]});
-  items=ni;save();
-  $('t2').textContent=`재고 (${Object.keys(items).length})`;
-  if(!$('v2').classList.contains('hide')&&!$('modal').classList.contains('on'))render();
-  setSt('● 공유 연결됨','var(--ok)');
- }catch(e){setSt('● 연결 끊김','var(--no)')}
-}
-const cfgBox=document.createElement('div');cfgBox.className='card hide';
-cfgBox.innerHTML='<b>공유 서버 주소</b><input id="cfgIn" placeholder="https://script.google.com/.../exec" style="margin-top:8px"><button class="p" id="cfgOk">저장하고 연결</button><div class="msg" style="font-size:13px;color:var(--mu)">비워서 저장하면 공유가 꺼져요</div>';
-document.querySelector('h1').after(cfgBox);
-$('cfg').onclick=()=>{cfgBox.classList.toggle('hide');$('cfgIn').value=API};
-$('cfgOk').onclick=()=>{try{localStorage.setItem('inv.api',$('cfgIn').value.trim())}catch(e){}location.reload()};
-if(API){setSt('연결 중…');flush().then(pull);
- setInterval(async()=>{if(document.hidden)return;await flush();await pull()},5000);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush().then(pull)})}
-else setSt('이 폰에만 저장 (공유 안 됨)');
-drawLog();
-render();
+$('rst').onclick=()=>{try{localStorage.removeItem('pc.data')}catch(e){}load();search();$('imsg').textContent='기본 데이터로 되돌렸어요'};
+load();search();
 </script>
 </body>
 </html>
