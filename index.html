@@ -47,7 +47,7 @@ button{font:inherit}
   <div id="dbg"></div>
 </div>
 <div class="card res hide" id="res"></div>
-<div class="card"><div id="list"></div><div class="note" id="rc"></div></div>
+<div class="card"><div id="list"></div><div class="note" id="rc"></div><button class="g hide" id="more" style="width:100%">더 보기</button></div>
 <div class="card">
   <div class="row"><button class="g" id="xlBtn" style="flex:1">엑셀 불러오기</button><button class="g" id="rst" style="flex:1">기본 데이터로</button></div>
   <input type="file" id="xl" accept=".xlsx,.xls" class="hide">
@@ -64,7 +64,7 @@ const cho=s=>[...s].map(c=>{const x=c.charCodeAt(0)-44032;return x>=0&&x<11172?C
 const norm=c=>String(c).replace(/^0+/,'');
 const won=n=>n==null?'가격 없음':Number(n).toLocaleString('ko-KR')+'원';
 function build(a,label){
- DATA=a.map(r=>({c:r[0],n:r[1],s:r[2],p:r[3],h:(r[1]+' '+r[2]+' '+r[0]).toLowerCase(),ch:cho(r[1])}));
+ DATA=a.map(r=>({c:r[0],n:r[1],s:r[2],p:r[3],h:(r[1]+' '+r[2]+' '+r[0]).toLowerCase(),ch:cho(r[1])})).sort((x,y)=>x.n<y.n?-1:x.n>y.n?1:0);
  MAP={};DATA.forEach(d=>{MAP[norm(d.c)]=d});
  $('cnt').textContent=DATA.length.toLocaleString('ko-KR')+'개 상품';$('src').textContent=label;
 }
@@ -82,13 +82,16 @@ function show(list){
   r.append(n,p);r.onclick=()=>pick(d);L.append(r);
  });
 }
-function search(){
+let LIM=100,LQ=null;
+function search(more){
  const q=$('q').value.trim().toLowerCase();
- if(!q){show(hist);$('rc').textContent=hist.length?'최근 조회한 상품':'상품명을 검색하거나 바코드를 스캔하세요';return}
- const ts=q.split(/\s+/);
- const res=DATA.filter(d=>ts.every(t=>d.h.includes(t)||(/^[ㄱ-ㅎ]+$/.test(t)&&d.ch.includes(t))));
- show(res.slice(0,50));
- $('rc').textContent=res.length?(res.length>50?res.length+'개 중 50개 표시 · 검색어를 더 입력해 보세요':res.length+'개'):'검색 결과가 없어요';
+ if(more===true&&q===LQ)LIM+=100;else LIM=100;
+ LQ=q;
+ let res=DATA;
+ if(q){const ts=q.split(/\s+/);res=DATA.filter(d=>ts.every(t=>d.h.includes(t)||(/^[ㄱ-ㅎ]+$/.test(t)&&d.ch.includes(t))))}
+ show(res.slice(0,LIM));
+ $('rc').textContent=res.length?(q?res.length+'개 검색됨':'전체 '+res.length+'개')+(res.length>LIM?' · '+LIM+'개 표시':''):'검색 결과가 없어요';
+ $('more').classList.toggle('hide',res.length<=LIM);
 }
 function big(d,code){
  const c=$('res');c.classList.remove('hide','bad');c.innerHTML='';
@@ -98,10 +101,10 @@ function big(d,code){
 }
 function pick(d){
  big(d);hist=[d,...hist.filter(x=>x!==d)].slice(0,15);
- if(!$('q').value.trim())search();
- window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'smooth'});
 }
-$('q').addEventListener('input',search);
+$('q').addEventListener('input',()=>search());
+$('more').onclick=()=>search(true);
 $('q').addEventListener('keydown',e=>{
  if(e.key!=='Enter')return;const v=$('q').value.trim();
  if(/^\d{6,}$/.test(v)){const d=MAP[norm(v)];if(d){pick(d)}else big(null,v);$('q').value='';search();$('q').blur()}
