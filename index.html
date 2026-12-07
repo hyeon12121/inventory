@@ -22,6 +22,7 @@ h1{font-size:20px;margin:6px 0 12px}
 .cam{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:none}
 .cam.on{display:block}
 .cam video{width:100%;height:100%;object-fit:cover}
+.cam::before{content:"";position:absolute;left:5%;right:5%;top:25%;bottom:25%;border:2px solid rgba(255,255,255,.85);border-radius:10px;z-index:1}
 .cam::after{content:"";position:absolute;left:10%;right:10%;top:42%;height:2px;background:rgba(255,60,60,.85)}
 button.p{width:100%;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:700;margin-top:8px}
 button.g{padding:12px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font:inherit}
@@ -55,7 +56,7 @@ input{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;back
     <button class="p" id="camBtn">카메라로 스캔 시작</button>
     <button class="g" id="picBtn" style="width:100%;margin-top:8px">📷 사진 찍어서 스캔</button>
     <input type="file" id="pic" accept="image/*" capture="environment" class="hide">
-    <div class="msg" id="msg"></div>
+    <div class="msg" id="msg"></div><div id="dbg" style="font-size:12px;color:var(--mu)"></div>
   </div>
   <div class="card">
     <div class="row"><input id="man" inputmode="numeric" placeholder="바코드 직접 입력 / 스캐너 입력"><button class="g" id="manBtn">확인</button></div>
@@ -162,14 +163,30 @@ async function startCam(){
   try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():null;if(cp&&cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
   $('vid').srcObject=stream;await $('vid').play();$('cam').classList.add('on');
   $('camBtn').textContent='스캔 중지';say('연속 스캔 중 · 바코드를 차례로 비춰 주세요');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{WL=w}).catch(()=>{})}catch(e){}
-  if('BarcodeDetector' in window){
-   const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
-   timer=setInterval(async()=>{try{const r=await d.detect($('vid'));if(r.length)camHit(r[0].rawValue);else camMiss()}catch(e){}},300);
-  }else if(window.ZXing){
-   const hs=new Map(),F=ZXing.BarcodeFormat;hs.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39]);hs.set(ZXing.DecodeHintType.TRY_HARDER,true);
-   zr=new ZXing.BrowserMultiFormatReader(hs,120);
-   zr.decodeFromVideoElement($('vid'),(res)=>{if(res)camHit(res.getText());else camMiss()});
-  }else say('이 브라우저는 스캔을 지원하지 않아요. 직접 입력을 써 주세요','var(--no)');
+  const dbg=$('dbg');
+  let det=null;try{if('BarcodeDetector' in window)det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39']})}catch(e){det=null}
+  let mfr=null,hs=null;
+  if(window.ZXing){hs=new Map();const F=ZXing.BarcodeFormat;hs.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39]);hs.set(ZXing.DecodeHintType.TRY_HARDER,true);mfr=new ZXing.MultiFormatReader()}
+  const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let n=0,bz=false;
+  const eng=(det?'기본':'')+(det&&mfr?'+':'')+(mfr?'ZXing':'')||'없음';
+  timer=setInterval(async()=>{
+   if(bz)return;bz=true;n++;
+   try{
+    const v=$('vid');let code=null;
+    if(det){try{const r=await det.detect(v);if(r.length)code=r[0].rawValue}catch(e){}}
+    if(!code&&mfr&&v.videoWidth){
+     const w=v.videoWidth,hh=v.videoHeight,full=n%2===0;
+     const sx=full?0:w*.05,sy=full?0:hh*.25,sw=full?w:w*.9,sh=full?hh:hh*.5;
+     const sc=Math.min(1,1280/sw);cv.width=Math.round(sw*sc);cv.height=Math.round(sh*sc);
+     cx.drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
+     try{code=mfr.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv))),hs).getText()}catch(e){}
+    }
+    if(code)camHit(code);else camMiss();
+   }catch(e){}
+   if(n%4===0)dbg.textContent='인식 엔진: '+eng+' · '+n+'회 분석 · 영상 '+$('vid').videoWidth+'×'+$('vid').videoHeight;
+   bz=false;
+  },250);
+  if(!det&&!mfr)say('이 브라우저는 스캔을 지원하지 않아요. 직접 입력을 써 주세요','var(--no)');
  }catch(e){stopCam();say('카메라를 켤 수 없어요. 권한을 확인하거나 아래 직접 입력을 써 주세요','var(--no)')}
 }
 function stopCam(){
