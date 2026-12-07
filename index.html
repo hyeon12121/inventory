@@ -45,7 +45,7 @@ input{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;back
 </style>
 </head>
 <body>
-<h1>📦 재고 스캐너</h1>
+<h1>📦 재고 스캐너 <small id="st" style="font-size:12px;font-weight:400;color:var(--mu)"></small> <button class="g" id="cfg" style="padding:4px 8px;font-size:12px;float:right">⚙ 서버</button></h1>
 <div class="tabs"><button id="t1" class="on">스캔</button><button id="t2">재고</button></div>
 
 <section id="v1">
@@ -108,7 +108,7 @@ function handle(code){
  const k0=find(code),it=k0?items[k0]:null;
  if(it){
   const pv=it.qty;it.qty=Math.max(0,it.qty+(mode==='in'?1:-1));save();
-  say(`${it.name}\n${pr(k0)!=null?'판매가 '+won(pr(k0))+' · ':''}${mode==='in'?'입고':'출고'} → 현재 ${it.qty}개`,mode==='in'?'var(--ok)':'var(--no)');beep(mode==='in'?880:520);addLog(k0,it.name,pv,it.qty);
+  say(`${it.name}\n${pr(k0)!=null?'판매가 '+won(pr(k0))+' · ':''}${mode==='in'?'입고':'출고'} → 현재 ${it.qty}개`,mode==='in'?'var(--ok)':'var(--no)');beep(mode==='in'?880:520);addLog(k0,it.name,pv,it.qty);op({a:'adj',c:k0,d:it.qty-pv});
  }else{beep(300);openModal(code,null)}
 }
 $('manBtn').onclick=()=>{handle($('man').value);$('man').value=''};
@@ -124,9 +124,9 @@ $('mx').onclick=()=>{last={c:cur,t:Date.now()+4000};closeModal()};
 $('ms').onclick=()=>{
  const name=$('mn').value.trim();if(!name){$('mn').focus();return}
  const qty=Math.max(0,parseInt($('mq').value)||0);
- const isNew=!items[cur];const pv0=$('mp').value.trim();items[cur]={name,qty};if(pv0!=='')items[cur].price=Math.max(0,parseInt(pv0)||0);save();if(isNew)addLog(cur,name,0,qty,'등록');say(`${name} 저장됨 (${qty}개)`,'var(--ok)');closeModal();render();
+ const isNew=!items[cur];const pv0=$('mp').value.trim();items[cur]={name,qty};if(pv0!=='')items[cur].price=Math.max(0,parseInt(pv0)||0);save();if(isNew)addLog(cur,name,0,qty,'등록');op({a:'set',c:cur,n:name,q:qty,p:pr(cur)==null?null:pr(cur)});say(`${name} 저장됨 (${qty}개)`,'var(--ok)');closeModal();render();
 };
-$('md').onclick=()=>{if(cur&&items[cur]){delete items[cur];save();render()}closeModal()};
+$('md').onclick=()=>{if(cur&&items[cur]){op({a:'del',c:cur});delete items[cur];save();render()}closeModal()};
 
 function render(){
  const f=$('q').value.trim().toLowerCase(),L=$('list');L.innerHTML='';
@@ -143,8 +143,8 @@ function render(){
   const mi=document.createElement('button');mi.textContent='−';
   const sp=document.createElement('span');sp.textContent=it.qty;
   const pl=document.createElement('button');pl.textContent='+';
-  mi.onclick=()=>{it.qty=Math.max(0,it.qty-1);save();sp.textContent=it.qty};
-  pl.onclick=()=>{it.qty++;save();sp.textContent=it.qty};
+  mi.onclick=()=>{if(it.qty>0){it.qty--;op({a:'adj',c:k,d:-1})}save();sp.textContent=it.qty};
+  pl.onclick=()=>{it.qty++;op({a:'adj',c:k,d:1});save();sp.textContent=it.qty};
   q.append(mi,sp,pl);r.append(n,q);L.append(r);
  });
  if(total>100){const m=document.createElement('div');m.className='empty';m.textContent=`${total}개 중 100개만 표시 · 검색해서 찾아 주세요`;L.append(m)}
@@ -200,8 +200,46 @@ function drawLog(){const L=$('log');L.innerHTML='';if(!logs.length){L.innerHTML=
   if(g.tag){q.textContent=g.tag+' '+g.now+'개';q.style.color='var(--ac)'}else{const d=g.now-g.pv;q.textContent=(d>=0?'+':'−')+Math.abs(d)+' → '+g.now+'개';q.style.color=d>=0?'var(--ok)':'var(--no)'}
   r.append(n,q);L.append(r)})}
 function addLog(k,name,pv,now,tag){logs.unshift({k,name,pv,now,tag,t:new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})});if(logs.length>50)logs.pop();drawLog()}
-$('undo').onclick=()=>{const g=logs.shift();if(!g)return;if(g.tag){delete items[g.k]}else if(items[g.k]){items[g.k].qty=g.pv}save();say(g.name+' 되돌렸어요');drawLog();render()};
+$('undo').onclick=()=>{const g=logs.shift();if(!g)return;if(g.tag){op({a:'del',c:g.k});delete items[g.k]}else if(items[g.k]){op({a:'adj',c:g.k,d:g.pv-items[g.k].qty});items[g.k].qty=g.pv}save();say(g.name+' 되돌렸어요');drawLog();render()};
 ['mn','mq'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')$('ms').click()}));
+
+// 아래 따옴표 사이에 Apps Script 웹 앱 주소를 붙여넣어도 되고, 각 폰에서 ⚙ 서버 버튼으로 입력해도 돼요
+const SERVER_URL='';
+let API='';try{API=SERVER_URL||localStorage.getItem('inv.api')||''}catch(e){API=SERVER_URL}
+let pending=[],busy=false;
+try{pending=JSON.parse(localStorage.getItem('inv.pend')||'[]')}catch(e){pending=[]}
+const savePend=()=>{try{localStorage.setItem('inv.pend',JSON.stringify(pending))}catch(e){}};
+function setSt(t,c){$('st').textContent=t;$('st').style.color=c||'var(--mu)'}
+function op(o){if(!API)return;pending.push(o);savePend();flush()}
+async function post(o){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});return r.json()}
+async function get(){return (await fetch(API+(API.includes('?')?'&':'?')+'a=list')).json()}
+async function flush(){
+ if(busy||!API)return;busy=true;
+ try{
+  while(pending.length){const o=pending[0],r=await post(o);
+   if(r&&r.ok&&r.q!=null&&o.a==='adj'&&items[o.c])items[o.c].qty=r.q;
+   pending.shift();savePend()}
+  setSt('● 공유 연결됨','var(--ok)');
+ }catch(e){setSt('● 연결 끊김 ('+pending.length+'건 대기)','var(--no)')}
+ busy=false;
+}
+async function pull(){
+ if(!API||pending.length||busy)return;
+ try{
+  let r=await get();if(!r.ok)throw 0;
+  if(!r.items.length){await post({a:'seed',items:SEED});r=await get()}
+  const ni={};r.items.forEach(x=>{ni[x[0]]={name:x[1],qty:x[2]};if(x[3]!=null)ni[x[0]].price=x[3]});
+  items=ni;save();
+  $('t2').textContent=`재고 (${Object.keys(items).length})`;
+  if(!$('v2').classList.contains('hide')&&!$('modal').classList.contains('on'))render();
+  setSt('● 공유 연결됨','var(--ok)');
+ }catch(e){setSt('● 연결 끊김','var(--no)')}
+}
+$('cfg').onclick=()=>{const u=prompt('Apps Script 웹 앱 주소를 붙여넣으세요 (비우면 공유 끄기)',API);if(u===null)return;try{localStorage.setItem('inv.api',u.trim())}catch(e){}location.reload()};
+if(API){setSt('연결 중…');flush().then(pull);
+ setInterval(async()=>{if(document.hidden)return;await flush();await pull()},5000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush().then(pull)})}
+else setSt('이 폰에만 저장 (공유 안 됨)');
 drawLog();
 render();
 </script>
