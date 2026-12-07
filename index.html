@@ -158,14 +158,16 @@ $('copy').onclick=async()=>{
 
 async function startCam(){
  try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+  try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():null;if(cp&&cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
   $('vid').srcObject=stream;await $('vid').play();$('cam').classList.add('on');
   $('camBtn').textContent='스캔 중지';say('연속 스캔 중 · 바코드를 차례로 비춰 주세요');try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{WL=w}).catch(()=>{})}catch(e){}
   if('BarcodeDetector' in window){
    const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code']});
    timer=setInterval(async()=>{try{const r=await d.detect($('vid'));if(r.length)camHit(r[0].rawValue);else camMiss()}catch(e){}},300);
   }else if(window.ZXing){
-   zr=new ZXing.BrowserMultiFormatReader();
+   const hs=new Map(),F=ZXing.BarcodeFormat;hs.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39]);hs.set(ZXing.DecodeHintType.TRY_HARDER,true);
+   zr=new ZXing.BrowserMultiFormatReader(hs,120);
    zr.decodeFromVideoElement($('vid'),(res)=>{if(res)camHit(res.getText());else camMiss()});
   }else say('이 브라우저는 스캔을 지원하지 않아요. 직접 입력을 써 주세요','var(--no)');
  }catch(e){stopCam();say('카메라를 켤 수 없어요. 권한을 확인하거나 아래 직접 입력을 써 주세요','var(--no)')}
@@ -235,7 +237,11 @@ async function pull(){
   setSt('● 공유 연결됨','var(--ok)');
  }catch(e){setSt('● 연결 끊김','var(--no)')}
 }
-$('cfg').onclick=()=>{const u=prompt('Apps Script 웹 앱 주소를 붙여넣으세요 (비우면 공유 끄기)',API);if(u===null)return;try{localStorage.setItem('inv.api',u.trim())}catch(e){}location.reload()};
+const cfgBox=document.createElement('div');cfgBox.className='card hide';
+cfgBox.innerHTML='<b>공유 서버 주소</b><input id="cfgIn" placeholder="https://script.google.com/.../exec" style="margin-top:8px"><button class="p" id="cfgOk">저장하고 연결</button><div class="msg" style="font-size:13px;color:var(--mu)">비워서 저장하면 공유가 꺼져요</div>';
+document.querySelector('h1').after(cfgBox);
+$('cfg').onclick=()=>{cfgBox.classList.toggle('hide');$('cfgIn').value=API};
+$('cfgOk').onclick=()=>{try{localStorage.setItem('inv.api',$('cfgIn').value.trim())}catch(e){}location.reload()};
 if(API){setSt('연결 중…');flush().then(pull);
  setInterval(async()=>{if(document.hidden)return;await flush();await pull()},5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush().then(pull)})}
